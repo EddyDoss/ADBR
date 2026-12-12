@@ -59,6 +59,22 @@ The reviewed sources implement the following paths. Their presence in code is no
 - A configurable Android launcher and managed access to selected apps and settings.
 - Channel-scoped console synchronization with client-encrypted records. The relay stores ciphertext and revision metadata rather than interpreting console business data.
 
+## Device Continuity and Local Experience
+
+### Wireless debugging after restart or a Wi-Fi change
+
+With local authorization, the Android agent can request restoration of wireless debugging after a reboot or when the device joins a different Wi-Fi connection. On a network Android already trusts, this can allow the remote session to return without repeating the full setup. When Android requires fresh network approval, its own authorization dialog can reappear on the terminal; the person at the device decides whether to approve it. ADBR does not approve the dialog or pair an ADB host on the user's behalf. The Windows console treats the device as ready only after an authorized ADB session is confirmed.
+
+### Wi-Fi continuity
+
+ADBR Home retains the administrator's list of Wi-Fi networks to present in its local interface. Network saving and reconnection remain Android functions, including any native confirmation. ADBR does not retain Wi-Fi passwords in that list, keep the radio forcibly enabled, or guarantee that a saved network reconnects after every restart. The Android network picker remains available where the device policy permits it.
+
+### Launcher and manufacturer-specific controls
+
+ADBR Home can present selected work applications and settings, act as the Android Home screen, and provide password-protected local administration. It reduces ordinary routes into device settings and application management. Where a supported manufacturer policy is available and explicitly applied, additional restrictions may be possible. Their effective scope varies by model, firmware, permissions and management configuration.
+
+These controls do not make an ordinary Android app impossible to leave, force-stop or uninstall on every device. Android and manufacturer security controls still govern those actions. Authorized local administration retains a way to release the launcher and restore applied restrictions.
+
 ## Validation and Experimental Work
 
 Previous device tests covered multiple Wi-Fi networks and debugging recovery after reboot. Wi-Fi recovery after further network changes, cross-manufacturer behavior, offline deferred actions and concurrent-console workflows still need end-to-end qualification on real devices. Host-side tests and simulated WebSocket tests check selected components but do not establish fleet reliability. Ideas described in local research, including broader recovery of a classic TCP listener, are not implemented as a universal Android capability.
