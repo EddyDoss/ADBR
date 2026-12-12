@@ -19,11 +19,11 @@ The following is an illustrative workflow, not a record of a specific customer d
 
 The agent maintains an outbound relay control connection. When an operator opens a session, the console requests an exclusive lease, exposes a loopback-only ADB bridge and verifies the device with `adb get-state`. The relay carries opaque ADB bytes over TLS-protected WebSocket streams. This avoids requiring a direct inbound route from the console to the Wi-Fi endpoint. Diagnostics, application operations and file transfer then use the authorized ADB session; each depends on the device's actual permissions and capabilities.
 
-The code includes reconnection attempts and a TCP-to-TLS fallback. Reliable recovery after reboot, Wi-Fi changes and manufacturer-specific restrictions remains a validation goal, not an assured outcome.
+Device tests have demonstrated that the management connection can return after a terminal reboots and reconnects over Wi-Fi. The console still checks ADB authorization before a maintenance operation. Results across further Wi-Fi changes and manufacturer-specific restrictions require continued qualification.
 
 ## Continuity at the device
 
-A locally authorized agent can request wireless-debugging recovery after a restart or Wi-Fi change. Previously trusted networks may reconnect with fewer local steps; a new or untrusted connection can bring back Android's own approval dialog on the terminal. The operator must still confirm an actual ADB session in the console. Android controls whether a Wi-Fi network is saved and rejoined, while ADBR Home retains only its local list of networks to present.
+A locally authorized agent supports wireless-debugging recovery after a restart or Wi-Fi change. Previously trusted networks may reconnect with fewer local steps; a new or untrusted connection can bring back Android's own approval dialog on the terminal. The operator must still confirm an actual ADB session in the console. Android controls whether a Wi-Fi network is saved and rejoined, while ADBR Home retains only its local list of networks to present.
 
 The configurable launcher can focus the device on selected work apps and settings. Supported manufacturer controls may further reduce access to system settings, but their effect must be checked on the actual device. The launcher alone cannot universally prevent force-stop, exit or removal; local administrative release and restoration remain available.
 
@@ -51,11 +51,11 @@ flowchart LR
 
 ## Scope and limitations
 
-The documented Android endpoint scope is Wi-Fi only. Wireless debugging must be authorized and remains subject to Android and manufacturer restrictions. Classic ADB TCP is not encrypted between the local listener and agent, even though the relay stream uses TLS; ADB key authorization is still required. Automatic recovery is under validation and cannot be guaranteed after every network or device-state change. Offline deferred actions and simultaneous use by multiple consoles need further end-to-end validation. The solution is not a replacement for Android Enterprise management or its security controls.
+The documented Android endpoint scope is Wi-Fi only. Wireless debugging must be authorized and remains subject to Android and manufacturer restrictions. Classic ADB TCP is not encrypted between the local listener and agent, even though the relay stream uses TLS; ADB key authorization is still required. Management recovery after reboot has been demonstrated on tested Wi-Fi configurations, but it cannot be guaranteed after every network or device-state change. Offline deferred actions and simultaneous use by multiple consoles need further end-to-end validation. The solution is not a replacement for Android Enterprise management or its security controls.
 
 ## Evaluation criteria
 
-The following are proposed validation criteria, not published test results or performance guarantees.
+The following are criteria for further qualification, not performance guarantees.
 
 - Connection establishment and recovery under Wi-Fi interruptions.
 - Behavior after Android reboot and network changes.
