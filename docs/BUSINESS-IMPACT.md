@@ -15,6 +15,12 @@ The following is an illustrative workflow, not a record of a specific customer d
 3. Select the device in the Windows management console for an authorized maintenance or diagnostic operation.
 4. Monitor connection state and attempt reconnection when connectivity is interrupted.
 
+## How the workflow is implemented
+
+The agent maintains an outbound relay control connection. When an operator opens a session, the console requests an exclusive lease, exposes a loopback-only ADB bridge and verifies the device with `adb get-state`. The relay carries opaque ADB bytes over TLS-protected WebSocket streams. This avoids requiring a direct inbound route from the console to the Wi-Fi endpoint. Diagnostics, application operations and file transfer then use the authorized ADB session; each depends on the device's actual permissions and capabilities.
+
+The code includes reconnection attempts and a TCP-to-TLS fallback. Reliable recovery after reboot, Wi-Fi changes and manufacturer-specific restrictions remains a validation goal, not an assured outcome.
+
 ## Process comparison
 
 ### Conventional approach
@@ -39,7 +45,7 @@ flowchart LR
 
 ## Scope and limitations
 
-The Android endpoint uses Wi-Fi only. Mobile-data transport is not part of the documented scope. Wireless debugging must be authorized and remains subject to Android and manufacturer restrictions. Automatic recovery is under validation and cannot be guaranteed after every network or device-state change. The solution is not a replacement for Android Enterprise management or its security controls.
+The documented Android endpoint scope is Wi-Fi only. Wireless debugging must be authorized and remains subject to Android and manufacturer restrictions. Classic ADB TCP is not encrypted between the local listener and agent, even though the relay stream uses TLS; ADB key authorization is still required. Automatic recovery is under validation and cannot be guaranteed after every network or device-state change. Offline deferred actions and simultaneous use by multiple consoles need further end-to-end validation. The solution is not a replacement for Android Enterprise management or its security controls.
 
 ## Evaluation criteria
 
