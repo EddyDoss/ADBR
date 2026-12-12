@@ -30,8 +30,8 @@ ADBR is a remote administration solution designed for Android device management 
 ADBR has three components: an Android agent, a Windows management console and a Linux relay designed for LXC hosting. The Android endpoint's documented connectivity scope is Wi-Fi only. ADBR does not require Device Owner deployment, but it does require an authorized ADB session and does not provide Android Enterprise management guarantees.
 
 1. The enrolled agent maintains an outbound, authenticated WebSocket control connection to the relay over TLS. The console uses the relay's authenticated HTTPS management API to discover devices and request a temporary ADB lease.
-2. The agent finds its local `adbd` listener. It tries classic ADB over TCP first, using a published port or mDNS discovery rather than assuming port 5555; on Android 11+ it can fall back to the separate TLS wireless-debugging listener.
-3. For a leased session, the console presents ADB with a loopback-only TCP endpoint (`127.0.0.1`). Binary WebSocket streams carry the ADB bytes between that bridge, the relay and the agent. The relay forwards the stream without decoding ADB commands; the console confirms authorization with `adb get-state` before marking the device ready.
+2. Once the device is prepared and authorized, the agent supports Android wireless-debugging recovery over Wi-Fi after a restart. Android remains responsible for network trust and any confirmation shown on the terminal.
+3. For a maintenance session, the console connects through a local bridge and the relay carries the ADB stream without interpreting its commands. The console verifies that ADB access is authorized before marking the device ready.
 
 The control channel and ADB data stream are separate. A lease is exclusive per device, so another console receives a busy response while a session is active. The relay does not need an inbound connection to the Android device.
 
@@ -39,7 +39,7 @@ The control channel and ADB data stream are separate. A lease is exclusive per d
 flowchart LR
     W[Windows console / local ADB bridge] <-->|HTTPS control and WSS ADB stream| R[Linux relay / LXC]
     R <-->|Outbound WSS control and data| A[Android agent]
-    A <-->|Local authorized ADB TCP or TLS| D[Android adbd on Wi-Fi endpoint]
+    A <-->|Authorized wireless debugging| D[Android endpoint on Wi-Fi]
 ```
 
 ## Technology Stack
@@ -47,14 +47,14 @@ flowchart LR
 - **Console:** C# and .NET 8 on Windows; WPF main interface with some retained WinForms dialogs and tray integration. It reuses the MultiAdbDeploy ADB, staging, diagnostics, file-transfer and OEM services.
 - **Agent:** Java 17 Android application. The reviewed source tree builds version 0.3.63 with minimum API 26, target SDK 35 and compile SDK 36; these build values do not establish device compatibility.
 - **Relay:** Node.js 18+ service using the `ws` WebSocket library, hosted on Linux/LXC with TLS termination in the reviewed deployment.
-- **Protocols:** ADB over local TCP or Android wireless-debugging TLS, mDNS service discovery, HTTPS management requests and TLS-protected WebSocket control and opaque binary streams.
+- **Protocols:** Android wireless debugging on Wi-Fi, HTTPS management requests and TLS-protected WebSocket control and ADB streams.
 
 ## Implemented Capabilities
 
 The reviewed sources implement the following paths. Their presence in code is not a claim of production qualification.
 
 - Channel enrollment, per-device credentials, scoped operator access, device revocation and temporary, exclusive ADB leases.
-- Fleet status and connection monitoring, automatic reconnection attempts, manual debugging retry, and TCP-to-TLS fallback after an ADB session check.
+- Fleet status and connection monitoring, locally authorized wireless-debugging recovery after restart, automatic reconnection attempts and ADB session verification.
 - Console actions through authorized ADB sessions, including diagnostics, logcat and screenshots, application installation and management, file transfer, inventory, staging profiles and selected OEM-specific operations. Availability depends on device permissions and manufacturer support.
 - A configurable Android launcher and managed access to selected apps and settings.
 - Channel-scoped console synchronization with client-encrypted records. The relay stores ciphertext and revision metadata rather than interpreting console business data.
@@ -63,7 +63,7 @@ The reviewed sources implement the following paths. Their presence in code is no
 
 ### Wireless debugging after restart or a Wi-Fi change
 
-Device tests have demonstrated that ADBR's management connection can return over Wi-Fi after an Android terminal reboots. With prior local authorization, the agent can request wireless debugging recovery; the console confirms ADB access separately before making maintenance actions available. A change of Wi-Fi network may bring back Android's own authorization dialog, which must be approved on the device.
+Device tests have demonstrated that ADBR's management connection can return over Wi-Fi after an Android terminal reboots. The device is prepared and authorized locally before deployment. On a previously trusted Wi-Fi network, that initial setup need not be repeated after each normal reboot: the agent retains its recovery setting and can request wireless-debugging recovery when Wi-Fi returns. The console confirms ADB access separately before making maintenance actions available. Android may request a new approval when the Wi-Fi network changes or trust is revoked.
 
 ### Wi-Fi continuity
 
@@ -77,9 +77,9 @@ These controls do not make an ordinary Android app impossible to leave, force-st
 
 ## Validation Status
 
-Device tests have demonstrated the return of management connectivity after reboot over Wi-Fi and have covered multiple Wi-Fi networks. These are results on tested configurations, not a guarantee for every Android version or manufacturer. Repeatability across further network changes, offline deferred actions and concurrent-console workflows needs more end-to-end qualification. Host-side and simulated WebSocket tests cover selected components but do not establish fleet reliability. Ideas described in local research, including broader recovery of a classic TCP listener, are not implemented as a universal Android capability.
+Device tests have demonstrated the return of management connectivity after reboot over Wi-Fi and have covered multiple Wi-Fi networks. These are results on tested configurations, not a guarantee for every Android version or manufacturer. Repeatability across further network changes, offline deferred actions and concurrent-console workflows needs more end-to-end qualification. Host-side and simulated WebSocket tests cover selected components but do not establish fleet reliability.
 
-Classic ADB TCP does not encrypt the short device-to-agent leg; the WSS relay leg does. An open TCP listener can still be reachable on the local Wi-Fi network and remains subject to ADB key authorization. Android or OEM restrictions can require manual wireless-debugging or network approval, and a reboot may remove a temporary TCP listener. No automatic recovery is guaranteed across all firmware versions. The project is functional under validation and is not deployed to production.
+The relay connection is protected by TLS; some local ADB modes are not encrypted and remain subject to Android's authorization. Android or OEM restrictions can require renewed local approval after a network or device-state change. No automatic recovery is guaranteed across all firmware versions. The project is functional under validation and is not deployed to production.
 
 ## Operational Value
 
