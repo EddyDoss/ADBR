@@ -39,11 +39,25 @@ flowchart LR
 
 ## Technology Stack
 
-Android, Android Debug Bridge (ADB), Windows, Linux server infrastructure and TCP/IP networking and Wi-Fi.
+Android (Java in the reviewed agent revision), Android Debug Bridge (ADB), Windows, Linux/LXC, TCP/IP and Wi-Fi.
 
 ## Engineering Focus
 
 Wireless connection recovery, Wi-Fi and TCP/IP connectivity, Android lifecycle behavior and compatibility across enterprise device manufacturers. ADB access must be explicitly authorized.
+
+### Implementation details
+
+The Android agent was previously reviewed in version 0.3.62. Its documented build configuration used Java 17, Android 8 (API 26) as the minimum platform, target SDK 35 and compile SDK 36. These values describe that reviewed revision, rather than a guarantee of current device compatibility.
+
+- **Android lifecycle:** background connection supervision, wireless debugging recovery and restart-aware behavior.
+- **Network handling:** Wi-Fi state monitoring, service discovery through mDNS and reconnection when connectivity changes.
+- **Communication:** TCP/TLS wireless ADB transport and a WebSocket-based relay connection, with control and device communication handled separately.
+- **Device interface:** a configurable launcher, authorized application selection and managed access to device settings.
+- **Deployment architecture:** an Android agent, Windows administration console and Linux relay designed for LXC hosting.
+
+### Validation boundaries
+
+Previous device tests covered multiple Wi-Fi networks and debugging recovery after reboot. Changes to network identity or debugging authorization can still require manual confirmation. Earlier host-side tests used simulated Android and network components; they are not equivalent to physical-device qualification. Manufacturer-specific behavior and restrictions without Device Owner remain validation topics. The public scope is Wi-Fi only, and ADBR is not deployed to production.
 
 ## Operational Value
 
