@@ -15,6 +15,9 @@ ADBR is a remote administration solution designed for Android device management 
 - Relay-based architecture connecting the management console and enrolled devices.
 - Remote ADB connectivity for authorized maintenance and diagnostics.
 - Designed for industrial and enterprise Android environments.
+- Device-side launcher and managed-device interface.
+- Connection monitoring and automatic reconnection mechanisms.
+- Support for USB and network-based ADB workflows, subject to Android and OEM restrictions.
 
 ## Use Cases
 
@@ -26,9 +29,21 @@ ADBR is a remote administration solution designed for Android device management 
 
 The solution is organized into three components: an Android agent, a Windows management console and a server-side relay. The relay coordinates connectivity between authorized devices and the management environment.
 
+The Linux relay is designed to operate in an LXC environment. The architecture supports authorized remote maintenance without requiring a Device Owner deployment; this is not equivalent to Android Enterprise security guarantees.
+
+```mermaid
+flowchart LR
+    W[Windows console] <--> R[Linux relay / LXC]
+    R <--> A[Android agent / authorized ADB endpoint]
+```
+
 ## Technology Stack
 
 Android, Android Debug Bridge (ADB), Windows, Linux server infrastructure and TCP/IP networking.
+
+## Engineering Focus
+
+Transport recovery, TCP/IP connectivity, Android lifecycle behavior and compatibility across enterprise device manufacturers. ADB access must be explicitly authorized.
 
 ## Screenshots & Demonstrations
 
@@ -36,11 +51,13 @@ Visual demonstrations and screenshots will be added as the public documentation 
 
 ## Project Status
 
-This repository presents the project for professional portfolio and documentation purposes. It does not contain application source code, installers or downloadable builds. The description reflects the project's intended scope and is not a guarantee of production readiness or compatibility.
+**Functional application — currently under validation and not deployed to production.**
+
+This repository is a public documentation showcase, not a software distribution. Source code, installers and downloadable builds are not included. Functional status does not imply universal hardware compatibility or independent certification.
 
 ## Roadmap
 
-Improve connection reliability, device compatibility, administration workflows and operational documentation.
+Continue validating connection recovery, transport selection and manufacturer compatibility before production deployment.
 
 ## Availability & Licensing
 
