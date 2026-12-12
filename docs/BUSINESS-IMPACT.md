@@ -21,6 +21,12 @@ The agent maintains an outbound relay control connection. When an operator opens
 
 The code includes reconnection attempts and a TCP-to-TLS fallback. Reliable recovery after reboot, Wi-Fi changes and manufacturer-specific restrictions remains a validation goal, not an assured outcome.
 
+## Continuity at the device
+
+A locally authorized agent can request wireless-debugging recovery after a restart or Wi-Fi change. Previously trusted networks may reconnect with fewer local steps; a new or untrusted connection can bring back Android's own approval dialog on the terminal. The operator must still confirm an actual ADB session in the console. Android controls whether a Wi-Fi network is saved and rejoined, while ADBR Home retains only its local list of networks to present.
+
+The configurable launcher can focus the device on selected work apps and settings. Supported manufacturer controls may further reduce access to system settings, but their effect must be checked on the actual device. The launcher alone cannot universally prevent force-stop, exit or removal; local administrative release and restoration remain available.
+
 ## Process comparison
 
 ### Conventional approach
