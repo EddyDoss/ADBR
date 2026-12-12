@@ -77,7 +77,11 @@ See the [workflow and operational impact case study](docs/BUSINESS-IMPACT.md) fo
 
 ## Screenshots & Demonstrations
 
-Visual demonstrations and screenshots will be added as the public documentation evolves.
+These are local interface previews with illustrative data, not evidence of a live fleet test. The application UI shown here is in French.
+
+![ADBR console fleet overview with example devices](docs/images/fleet-preview.png)
+
+See the [screenshot gallery](docs/SCREENSHOTS.md) for the device detail, action profile editor and diagnostics window.
 
 ## Project Status
 
