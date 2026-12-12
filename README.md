@@ -63,7 +63,7 @@ The reviewed sources implement the following paths. Their presence in code is no
 
 ### Wireless debugging after restart or a Wi-Fi change
 
-With local authorization, the Android agent can request restoration of wireless debugging after a reboot or when the device joins a different Wi-Fi connection. On a network Android already trusts, this can allow the remote session to return without repeating the full setup. When Android requires fresh network approval, its own authorization dialog can reappear on the terminal; the person at the device decides whether to approve it. ADBR does not approve the dialog or pair an ADB host on the user's behalf. The Windows console treats the device as ready only after an authorized ADB session is confirmed.
+Device tests have demonstrated that ADBR's management connection can return over Wi-Fi after an Android terminal reboots. With prior local authorization, the agent can request wireless debugging recovery; the console confirms ADB access separately before making maintenance actions available. A change of Wi-Fi network may bring back Android's own authorization dialog, which must be approved on the device.
 
 ### Wi-Fi continuity
 
@@ -75,15 +75,15 @@ ADBR Home can present selected work applications and settings, act as the Androi
 
 These controls do not make an ordinary Android app impossible to leave, force-stop or uninstall on every device. Android and manufacturer security controls still govern those actions. Authorized local administration retains a way to release the launcher and restore applied restrictions.
 
-## Validation and Experimental Work
+## Validation Status
 
-Previous device tests covered multiple Wi-Fi networks and debugging recovery after reboot. Wi-Fi recovery after further network changes, cross-manufacturer behavior, offline deferred actions and concurrent-console workflows still need end-to-end qualification on real devices. Host-side tests and simulated WebSocket tests check selected components but do not establish fleet reliability. Ideas described in local research, including broader recovery of a classic TCP listener, are not implemented as a universal Android capability.
+Device tests have demonstrated the return of management connectivity after reboot over Wi-Fi and have covered multiple Wi-Fi networks. These are results on tested configurations, not a guarantee for every Android version or manufacturer. Repeatability across further network changes, offline deferred actions and concurrent-console workflows needs more end-to-end qualification. Host-side and simulated WebSocket tests cover selected components but do not establish fleet reliability. Ideas described in local research, including broader recovery of a classic TCP listener, are not implemented as a universal Android capability.
 
 Classic ADB TCP does not encrypt the short device-to-agent leg; the WSS relay leg does. An open TCP listener can still be reachable on the local Wi-Fi network and remains subject to ADB key authorization. Android or OEM restrictions can require manual wireless-debugging or network approval, and a reboot may remove a temporary TCP listener. No automatic recovery is guaranteed across all firmware versions. The project is functional under validation and is not deployed to production.
 
 ## Operational Value
 
-Remote support over Wi-Fi reduces the need to bring distributed Android equipment back to a workstation for maintenance tasks that can be performed remotely. The relay and console centralize authorized wireless ADB access; connection recovery remains under validation.
+Remote support over Wi-Fi reduces the need to bring distributed Android equipment back to a workstation for maintenance tasks that can be performed remotely. The relay and console centralize authorized wireless ADB access; management reconnection after reboot has been demonstrated on tested Wi-Fi configurations, with wider device qualification ongoing.
 
 - Remote maintenance without a permanent physical connection to the device.
 - Centralized access to distributed Android endpoints.
